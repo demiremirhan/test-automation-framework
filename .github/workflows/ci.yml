@@ -38,7 +38,7 @@ jobs:
 
       - name: Upload API allure results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: allure-results-api
           path: 'api-tests/target/allure-results/'
@@ -66,7 +66,7 @@ jobs:
 
       - name: Upload DB allure results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: allure-results-db
           path: 'db-tests/target/allure-results/'
@@ -122,7 +122,7 @@ jobs:
 
       - name: Upload UI allure results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: allure-results-ui
           path: 'ui-tests/target/allure-results/'
@@ -139,21 +139,21 @@ jobs:
 
     steps:
       - name: Download DB Results
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: allure-results-db
           path: allure-results/
         continue-on-error: true
 
       - name: Download API results
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: allure-results-api
           path: allure-results/
         continue-on-error: true
 
       - name: Download UI results
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: allure-results-ui
           path: allure-results/
@@ -187,10 +187,10 @@ jobs:
         run: allure generate allure-results -o allure-report --clean
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: allure-report
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
