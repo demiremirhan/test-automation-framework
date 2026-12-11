@@ -23,10 +23,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -51,10 +51,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -95,10 +95,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -108,7 +108,7 @@ jobs:
         run: |
           echo "Waiting for Selenium Grid..."
           for i in $(seq 1 30); do
-            if curl -sf http://localhost:4444/wd/hub/status | grep -q '"ready":true'; then
+            if curl -sf http://localhost:4444/wd/hub/status | grep -q '"ready": *true'; then
               echo "Grid is ready!"
               break
             fi
@@ -141,7 +141,7 @@ jobs:
       - name: Download DB Results
         uses: actions/download-artifact@v4
         with:
-          name: allure-reports-db
+          name: allure-results-db
           path: allure-results/
         continue-on-error: true
 
@@ -160,7 +160,7 @@ jobs:
         continue-on-error: true
 
       - name: Load Allure history
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         continue-on-error: true
         with:
           ref: gh-pages
