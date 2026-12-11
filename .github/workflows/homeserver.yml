@@ -1,0 +1,74 @@
+name: Homeserver Tests
+
+# Sadece elle tetiklenir: Actions -> Homeserver Tests -> Run workflow
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  all-tests:
+    name: All Tests on Homeserver
+    runs-on: self-hosted
+    timeout-minutes: 30
+
+    services:
+      selenium-hub:
+        image: selenium/hub:4.27.0
+        ports:
+          # Sadece sunucunun kendisinden erisilebilir (LAN'a acik degil)
+          - 127.0.0.1:4444:4444
+
+      chrome-node:
+        image: selenium/node-chrome:4.27.0
+        env:
+          SE_EVENT_BUS_HOST: selenium-hub
+          SE_EVENT_BUS_PUBLISH_PORT: 4442
+          SE_EVENT_BUS_SUBSCRIBE_PORT: 4443
+        options: --shm-size=2gb
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run API tests
+        run: mvn -B -pl api-tests -am clean test
+        continue-on-error: true
+
+      - name: Run DB tests
+        run: mvn -B -pl db-tests -am clean test
+        continue-on-error: true
+
+      - name: Wait for Grid
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:4444/wd/hub/status | grep -q '"ready":true'; then
+              echo "Grid is ready!"
+              break
+            fi
+            echo "  attempt $i - not ready yet"
+            sleep 2
+          done
+
+      - name: Run UI tests
+        run: mvn -B -pl ui-tests -am clean test -Dselenium.grid.url=http://localhost:4444/wd/hub
+        continue-on-error: true
+
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-homeserver
+          path: |
+            api-tests/target/allure-results/
+            db-tests/target/allure-results/
+            ui-tests/target/allure-results/
+          retention-days: 7
