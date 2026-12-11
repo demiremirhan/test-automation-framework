@@ -61,6 +61,8 @@ class AccessibilityTests extends BaseTest {
                 .analyze(driver);
 
         List<Rule> violations = results.getViolations();
+        int passed = results.getPasses().size();                     // NEW
+        int checked = passed + violations.size();                    // NEW
 
         String report = violations.isEmpty()
                 ? "No violations found."
@@ -70,7 +72,13 @@ class AccessibilityTests extends BaseTest {
                         r.getNodes().size(), r.getHelpUrl()))
                 .collect(Collectors.joining("\n"));
 
+        report = String.format("Rules checked: %d (passed: %d, violated: %d)%n%n%s",   // NEW
+                checked, passed, violations.size(), report);                         // NEW
+
         Allure.addAttachment(pageName + " - axe-core violations", "text/plain", report);
+
+        assertTrue(checked > 0,                                          // NEW
+                "axe-core ran no rules on " + pageName + " - check WCAG_TAGS");  // NEW
 
         List<Rule> critical = violations.stream()
                 .filter(r -> "critical".equals(r.getImpact()))
